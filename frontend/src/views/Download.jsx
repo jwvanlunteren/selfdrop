@@ -211,6 +211,10 @@ export default function Download({ uuid }) {
                   type="password"
                   placeholder="Enter password"
                   value={password}
+                  autoComplete="off"
+                  data-1p-ignore
+                  data-lpignore="true"
+                  data-bwignore
                   onChange={(e) => {
                     setPassword(e.target.value);
                     setPwError("");
