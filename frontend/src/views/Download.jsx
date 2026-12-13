@@ -98,32 +98,30 @@ export default function Download({ uuid }) {
     document.body.removeChild(link);
   }
 
-  async function downloadZip() {
+  function downloadZip() {
     if (zipping) return;
     setZipError("");
     setZipping(true);
-    const headers = {
-      "Content-Type": "application/json",
-    };
 
     const url = password ? shareInfo.signedUrl : `/s/${uuid}/zip`;
 
-    const res = await fetch(url, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({ uuids: Array.from(selected) }),
-    });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      setZipError(err.error || "Failed to create ZIP.");
-      setZipping(false);
-      return;
+    // Submit a real form POST so the browser streams the ZIP straight to
+    // disk. fetch()+blob() buffers the entire archive in memory, which
+    // fails silently on multi-GB shares.
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.action = url;
+    form.style.display = "none";
+    for (const fileUuid of selected) {
+      const input = document.createElement("input");
+      input.type = "hidden";
+      input.name = "uuids";
+      input.value = fileUuid;
+      form.appendChild(input);
     }
-    const blob = await res.blob();
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "selfdrop.zip";
-    a.click();
+    document.body.appendChild(form);
+    form.submit();
+    document.body.removeChild(form);
     setZipping(false);
   }
 
