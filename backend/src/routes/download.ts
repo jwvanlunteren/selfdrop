@@ -12,6 +12,7 @@ import { join, basename, relative, extname } from "path";
 import bcrypt from "bcrypt";
 import archiver from "archiver";
 import * as sharesDb from "../db/shares.js";
+import { recordDownload } from "../db/downloadEvents.js";
 import db from "../db/index.js";
 import { resolveSafePath } from "../middleware/pathGuard.js";
 import config from "../config.js";
@@ -149,6 +150,7 @@ router.get("/:uuid", async (req, res) => {
   }
 
   sharesDb.incrementDownloadCount(uuid);
+  recordDownload(req, uuid, "file", file.file_path);
   const displayName = share.maskFilenames
     ? maskedFilename(share.uuid, basename(file.file_path), 0)
     : null;
@@ -196,6 +198,7 @@ router.get("/:uuid/file/:fileUuid", async (req, res) => {
     return res.status(404).json({ error: "Not found." });
 
   sharesDb.incrementDownloadCount(uuid);
+  recordDownload(req, uuid, "file", matchedPath);
   const fileIndex = share.filePaths.indexOf(matchedPath);
   const displayName = share.maskFilenames
     ? maskedFilename(share.uuid, basename(matchedPath), fileIndex)
@@ -337,6 +340,7 @@ router.post("/:uuid/zip", async (req, res) => {
   }
 
   sharesDb.incrementDownloadCount(uuid);
+  recordDownload(req, uuid, "zip", null);
 
   if (
     config.sendfileMode === "stream" ||

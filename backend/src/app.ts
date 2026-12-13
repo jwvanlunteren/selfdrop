@@ -11,6 +11,10 @@ import type { ErrorRequestHandler } from "express";
 
 const app = express();
 
+// Trust X-Forwarded-For from private/docker proxies (e.g. Nginx Proxy Manager)
+// so download logs record the real client IP. RFC1918 ranges only.
+app.set("trust proxy", "loopback, linklocal, uniquelocal, 172.16.0.0/12");
+
 // ── Middleware ────────────────────────────────────────────
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));

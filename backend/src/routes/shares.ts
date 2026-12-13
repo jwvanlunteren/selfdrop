@@ -4,6 +4,7 @@ import bcrypt from "bcrypt";
 import { generateToken } from "../utils/token.js";
 import { resolveSafePath } from "../middleware/pathGuard.js";
 import * as sharesDb from "../db/shares.js";
+import { listDownloadEvents } from "../db/downloadEvents.js";
 
 export interface IPayloadBody {
   filePaths: string;
@@ -151,6 +152,17 @@ router.get("/:uuid", (req, res) => {
     res.json(formatShare(share));
   } catch (err) {
     console.error("[shares] get error:", err);
+    res.status(500).json({ error: "Internal server error." });
+  }
+});
+
+router.get("/:uuid/downloads", (req, res) => {
+  try {
+    const share = sharesDb.getShareByUuid(req.params.uuid);
+    if (!share) return res.status(404).json({ error: "Share not found." });
+    res.json({ downloads: listDownloadEvents(req.params.uuid) });
+  } catch (err) {
+    console.error("[shares] downloads error:", err);
     res.status(500).json({ error: "Internal server error." });
   }
 });

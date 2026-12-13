@@ -34,6 +34,16 @@ db.exec(`
     password_hash TEXT NOT NULL,
     created_at    TEXT NOT NULL DEFAULT (datetime('now'))
   );
+
+  CREATE TABLE IF NOT EXISTS download_events (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    share_uuid TEXT    NOT NULL,
+    kind       TEXT    NOT NULL,
+    file_path  TEXT,
+    ip         TEXT,
+    user_agent TEXT,
+    created_at TEXT    NOT NULL DEFAULT (datetime('now'))
+  );
 `);
 
 // ── Migrations ────────────────────────────────────────────

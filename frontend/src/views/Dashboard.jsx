@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import Topbar from "../components/Topbar.jsx";
 import Dialog from "../components/Dialog.jsx";
-import { listShares, deleteShare } from "../api.js";
+import { listShares, deleteShare, getShareDownloads } from "../api.js";
 import { useToast } from "../components/Toast.jsx";
 import { useAuth } from "../store.jsx";
 import FileTypeIcon, { getFileCategory } from "../components/FileTypeIcon.jsx";
@@ -13,6 +13,7 @@ export default function Dashboard({ onNavigate }) {
   const [shares, setShares] = useState([]);
   const [loading, setLoading] = useState(true);
   const [revokeUuid, setRevokeUuid] = useState(null);
+  const [downloadsShare, setDownloadsShare] = useState(null);
   const [revoking, setRevoking] = useState(false);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all"); // all | active | expired | limit_reached
@@ -326,6 +327,7 @@ export default function Dashboard({ onNavigate }) {
                       share={share}
                       onCopy={() => copyLink(share.uuid)}
                       onRevoke={() => setRevokeUuid(share.uuid)}
+                      onShowDownloads={() => setDownloadsShare(share)}
                     />
                   ))}
                 </tbody>
@@ -466,6 +468,14 @@ export default function Dashboard({ onNavigate }) {
         </div>
       </div>
 
+      {/* Download log dialog */}
+      {downloadsShare && (
+        <DownloadsDialog
+          share={downloadsShare}
+          onClose={() => setDownloadsShare(null)}
+        />
+      )}
+
       {/* Revoke dialog */}
       {revokeUuid && (
         <Dialog
@@ -482,7 +492,7 @@ export default function Dashboard({ onNavigate }) {
 
 // ── Sub-components ────────────────────────────────────────
 
-function ShareRow({ share, onCopy, onRevoke }) {
+function ShareRow({ share, onCopy, onRevoke, onShowDownloads }) {
   const [copied, setCopied] = useState(false);
   const filename = share.filePaths?.[0]?.split("/").pop() || "—";
   const shortUuid = share.uuid.split("-")[0];
@@ -606,6 +616,20 @@ function ShareRow({ share, onCopy, onRevoke }) {
             </svg>
           </button>
           <button
+            className="icon-btn"
+            onClick={onShowDownloads}
+            title="Download log"
+          >
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+              <path
+                d="M3 4h10M3 8h10M3 12h6"
+                stroke="currentColor"
+                strokeWidth="1.3"
+                strokeLinecap="round"
+              />
+            </svg>
+          </button>
+          <button
             className="icon-btn danger"
             onClick={onRevoke}
             title="Revoke share"
@@ -622,6 +646,102 @@ function ShareRow({ share, onCopy, onRevoke }) {
         </div>
       </td>
     </tr>
+  );
+}
+
+function DownloadsDialog({ share, onClose }) {
+  const [events, setEvents] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    getShareDownloads(share.uuid).then(({ data, error }) => {
+      if (cancelled) return;
+      if (error) setError(error);
+      else setEvents(data.downloads || []);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [share.uuid]);
+
+  function fmtTime(ts) {
+    // sqlite datetime('now') is UTC "YYYY-MM-DD HH:MM:SS"
+    const d = new Date(String(ts).replace(" ", "T") + "Z");
+    return isNaN(d) ? ts : d.toLocaleString();
+  }
+
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div
+        className="dialog dialog--wide"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="dialog-title">Download log</div>
+        <div className="dialog-body" style={{ marginBottom: 0 }}>
+          <div
+            style={{
+              fontSize: 11,
+              color: "var(--text-3)",
+              fontFamily: "var(--mono)",
+              marginBottom: 12,
+            }}
+          >
+            {share.name || share.filePaths?.[0]?.split("/").pop() || share.uuid}
+          </div>
+          {error && <div className="alert alert-error">{error}</div>}
+          {!error && events === null && <div>Loading…</div>}
+          {!error && events && events.length === 0 && (
+            <div className="empty-sub">No downloads recorded yet.</div>
+          )}
+          {!error && events && events.length > 0 && (
+            <table className="dl-log-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>File</th>
+                  <th>IP</th>
+                  <th>Client</th>
+                </tr>
+              </thead>
+              <tbody>
+                {events.map((ev) => (
+                  <tr key={ev.id}>
+                    <td style={{ whiteSpace: "nowrap" }}>{fmtTime(ev.created_at)}</td>
+                    <td style={{ maxWidth: 180, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      {ev.kind === "zip"
+                        ? "ZIP archive"
+                        : ev.file_path?.split("/").pop() || "—"}
+                    </td>
+                    <td style={{ fontFamily: "var(--mono)", whiteSpace: "nowrap" }}>
+                      {ev.ip || "—"}
+                    </td>
+                    <td
+                      style={{
+                        fontSize: 11,
+                        color: "var(--text-3)",
+                        maxWidth: 200,
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap",
+                      }}
+                      title={ev.user_agent || ""}
+                    >
+                      {ev.user_agent || "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+        <div className="dialog-actions">
+          <button className="btn btn-ghost" onClick={onClose}>
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
 

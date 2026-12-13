@@ -51,6 +51,8 @@ export const listShares = () => request("GET", "/api/shares");
 export const getShare = (uuid) => request("GET", `/api/shares/${uuid}`);
 export const createShare = (body) => request("POST", "/api/shares", body);
 export const deleteShare = (uuid) => request("DELETE", `/api/shares/${uuid}`);
+export const getShareDownloads = (uuid) =>
+  request("GET", `/api/shares/${uuid}/downloads`);
 
 // ── Filesystem ────────────────────────────────────────────
 export const listDirectory = (path = "/") =>
