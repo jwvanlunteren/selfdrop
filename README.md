@@ -147,6 +147,32 @@ files.yourdomain.com {
 }
 ```
 
+### Large downloads through a buffering proxy
+
+If you put SelfDrop behind a reverse proxy that **buffers responses** — e.g. Nginx Proxy Manager, or plain Nginx with `proxy_buffering on` (the default) — disable buffering for the `/s/` routes. Buffering proxies spool large responses to a temp file capped by `proxy_max_temp_file_size` (1 GiB by default in Nginx). Once the cap is reached the upstream connection is dropped and recipients see downloads fail partway through — typically around 1 GiB, regardless of the actual file size. Slow clients are affected first; fast ones may never hit the cap.
+
+**Nginx Proxy Manager:** Proxy Host → *Custom Locations* → add a location for `/s/` forwarding to `selfdrop:80`, with this advanced config:
+
+```nginx
+proxy_buffering off;
+proxy_max_temp_file_size 0;
+proxy_read_timeout 1h;
+proxy_send_timeout 1h;
+```
+
+**Plain Nginx:** add a dedicated location so `/s/` bypasses buffering:
+
+```nginx
+location /s/ {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_buffering off;
+    proxy_read_timeout 1h;
+    proxy_send_timeout 1h;
+}
+```
+
+Streaming mode (`SENDFILE_MODE=stream`) has no such limit — Node serves the bytes directly — but buffering proxies can still add latency and disk I/O, so the same applies.
+
 ---
 
 ## Public URL
@@ -174,7 +200,7 @@ Settings → Public URL → https://files.yourdomain.com
 - **Single admin account** — multi-user support is not planned for 0.x
 - **Read-only file access** — SelfDrop cannot upload files to your server; it only shares files that already exist
 - **No S3 / cloud storage** — local filesystem only
-- **No link analytics** — download counts are tracked per share but there is no detailed access log
+- **Basic download log** — each share records who downloaded what (IP, user agent, timestamp), visible in the dashboard
 - **SQLite only** — no support for PostgreSQL or MySQL
 
 ---
