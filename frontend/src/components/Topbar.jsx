@@ -82,15 +82,10 @@ export default function Topbar({ active, onNavigate }) {
                   e.stopPropagation();
                   toggleDark();
                 }}
+                title={dark ? "Switch to light mode" : "Switch to dark mode"}
+                style={{ justifyContent: "center" }}
               >
                 {dark ? <SunIcon /> : <MoonIcon />}
-                {dark ? "Light mode" : "Dark mode"}
-                <span
-                  className="avatar-menu-toggle"
-                  style={{ marginLeft: "auto" }}
-                >
-                  <span className={`mini-toggle ${dark ? "on" : ""}`} />
-                </span>
               </button>
 
               <div className="avatar-menu-divider" />
