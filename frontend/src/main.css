@@ -239,6 +239,32 @@ html, body, #root {
 .avatar-menu-item.danger       { color: var(--danger); }
 .avatar-menu-item.danger:hover { background: var(--danger-light); }
 
+/* ── Theme toggle ────────────────────────────────────────── */
+.theme-toggle {
+  position: relative;
+  width: 56px; height: 28px; flex-shrink: 0;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 3px;
+}
+.theme-toggle-icon {
+  width: 22px; height: 22px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-3);
+}
+.theme-toggle-knob {
+  position: absolute; top: 2px; left: 3px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+  transition: left 0.2s ease;
+}
+.theme-toggle-knob svg { width: 12px; height: 12px; }
+.theme-toggle.dark .theme-toggle-knob { left: auto; right: 3px; }
+
 /* ── Admin layout ────────────────────────────────────────── */
 .admin-wrap    { min-height: 100vh; display: flex; flex-direction: column; }
 .admin-content { flex: 1; padding: 32px 24px; max-width: 1100px; margin: 0 auto; width: 100%; }
@@ -307,9 +333,11 @@ tr:hover td     { background: var(--surface2); }
 .dialog-title   { font-size: 16px; font-weight: 500; margin-bottom: 8px; }
 .dialog-body    { font-size: 13px; color: var(--text-2); margin-bottom: 24px; line-height: 1.6; }
 .dialog-actions { display: flex; gap: 8px; justify-content: flex-end; }
-.dialog--wide   { max-width: 640px; }
+.dialog--wide   { max-width: 760px; }
 
-.dl-log-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.dl-log-scroll { overflow: auto; max-height: 65vh; }
+
+.dl-log-table { width: 100%; min-width: 100%; border-collapse: collapse; font-size: 12px; }
 .dl-log-table th {
   text-align: left; font-size: 10px; font-weight: 500;
   text-transform: uppercase; letter-spacing: 0.05em;
