@@ -1,4 +1,5 @@
 import express from "express";
+import { createServer } from "http";
 import { fileURLToPath } from "url";
 import config from "./config.js";
 import fsRouter from "./routes/fs.js";
@@ -56,7 +57,15 @@ app.use(errorHandler);
 // ── Start — only when run directly, not when imported by tests ──────────
 // ESM equivalent of `if (require.main === module)`
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  app.listen(config.port, () => {
+  const server = createServer(app);
+
+  // Downloads can stream for a long time — disable the default 5-minute
+  // request timeout that would otherwise kill large/slow transfers.
+  server.requestTimeout = 0;
+  server.headersTimeout = 60_000;
+  server.keepAliveTimeout = 65_000;
+
+  server.listen(config.port, () => {
     console.log(`SelfDrop backend listening on port ${config.port}`);
     console.log(`FILES_ROOT: ${config.filesRoot}`);
     console.log(`DB_PATH:    ${config.dbPath}`);

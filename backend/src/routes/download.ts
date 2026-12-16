@@ -346,10 +346,14 @@ router.post("/:uuid/zip", async (req, res) => {
     config.sendfileMode === "stream" ||
     process.env.NODE_ENV !== "production"
   ) {
-    res.set({
+    const zipHeaders: Record<string, string> = {
       "Content-Disposition": 'attachment; filename="selfdrop.zip"',
       "Content-Type": "application/zip",
-    });
+    };
+    try {
+      zipHeaders["Content-Length"] = String((await fsp.stat(tempPath)).size);
+    } catch {}
+    res.set(zipHeaders);
     const stream = createReadStream(tempPath);
     stream.pipe(res);
     stream.on("end", () => {
@@ -415,7 +419,7 @@ async function isAccessible(resolvedPath: string) {
   }
 }
 
-function serveFile(
+async function serveFile(
   res: Response,
   resolvedPath: string,
   displayName: string | null,
@@ -424,10 +428,16 @@ function serveFile(
   const serveAs = displayName || realName;
   const mimeType = getMimeType(realName);
 
-  res.set({
+  const headers: Record<string, string> = {
     "Content-Disposition": `attachment; filename="${sanitizeFilename(serveAs)}"`,
     "Content-Type": mimeType,
-  });
+  };
+
+  try {
+    headers["Content-Length"] = String((await fsp.stat(resolvedPath)).size);
+  } catch {}
+
+  res.set(headers);
 
   if (
     config.sendfileMode === "stream" ||
@@ -614,7 +624,7 @@ async function getShareInfo(share: sharesDb.IShareDTO, res: Response) {
 
     if (share.hasPassword) {
       // signedUrl for downloading invidiual file.
-      const signedUrl = generateSignedUrl(share.uuid, uuid, 300);
+      const signedUrl = generateSignedUrl(share.uuid, uuid, 3600);
       fileDetails.signedUrl = signedUrl;
     }
 
@@ -645,7 +655,7 @@ async function getShareInfo(share: sharesDb.IShareDTO, res: Response) {
 
   if (share.hasPassword) {
     // signedUrl for downloading the entire share through zip.
-    const signedUrl = generateSignedUrl(share.uuid, "", 300, true);
+    const signedUrl = generateSignedUrl(share.uuid, "", 3600, true);
     shareDetais.signedUrl = signedUrl;
   }
 
