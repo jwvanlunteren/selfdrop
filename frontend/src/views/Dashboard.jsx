@@ -695,6 +695,7 @@ function DownloadsDialog({ share, onClose }) {
             <div className="empty-sub">No downloads recorded yet.</div>
           )}
           {!error && events && events.length > 0 && (
+            <div className="dl-log-scroll">
             <table className="dl-log-table">
               <thead>
                 <tr>
@@ -708,31 +709,31 @@ function DownloadsDialog({ share, onClose }) {
                 {events.map((ev) => (
                   <tr key={ev.id}>
                     <td style={{ whiteSpace: "nowrap" }}>{fmtTime(ev.created_at)}</td>
-                    <td style={{ maxWidth: 180, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                      {ev.kind === "zip"
-                        ? "ZIP archive"
-                        : ev.file_path?.split("/").pop() || "—"}
+                    <td>
+                      <div
+                        style={{
+                          maxWidth: 220,
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {ev.kind === "zip"
+                          ? "ZIP archive"
+                          : ev.file_path?.split("/").pop() || "—"}
+                      </div>
                     </td>
                     <td style={{ fontFamily: "var(--mono)", whiteSpace: "nowrap" }}>
                       {ev.ip || "—"}
                     </td>
-                    <td
-                      style={{
-                        fontSize: 11,
-                        color: "var(--text-3)",
-                        maxWidth: 200,
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        whiteSpace: "nowrap",
-                      }}
-                      title={ev.user_agent || ""}
-                    >
+                    <td style={{ fontSize: 11, color: "var(--text-3)", whiteSpace: "nowrap" }}>
                       {ev.user_agent || "—"}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            </div>
           )}
         </div>
         <div className="dialog-actions">
