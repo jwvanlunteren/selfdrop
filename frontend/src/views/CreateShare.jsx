@@ -881,78 +881,114 @@ export default function CreateShare({ onNavigate }) {
                       />
                     </div>
                     {passwordEnabled && (
-                      <div style={{ position: "relative", marginTop: 10 }}>
-                        <input
-                          className="input-small"
-                          type={showPassword ? "text" : "password"}
-                          placeholder="Set a password"
-                          value={password}
-                          onChange={(e) => setPassword(e.target.value)}
-                          style={{ paddingRight: 36, width: "100%" }}
-                          autoFocus
-                        />
+                      <div
+                        style={{
+                          display: "flex",
+                          gap: 6,
+                          marginTop: 10,
+                          alignItems: "center",
+                        }}
+                      >
+                        <div style={{ position: "relative", flex: 1 }}>
+                          <input
+                            className="input-small"
+                            type={showPassword ? "text" : "password"}
+                            placeholder="Set a password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            style={{ paddingRight: 36, width: "100%" }}
+                            autoFocus
+                          />
+                          <button
+                            type="button"
+                            tabIndex={-1}
+                            onClick={() => setShowPassword((v) => !v)}
+                            style={{
+                              position: "absolute",
+                              right: 8,
+                              top: "50%",
+                              transform: "translateY(-50%)",
+                              background: "none",
+                              border: "none",
+                              cursor: "pointer",
+                              color: "var(--text-3)",
+                              padding: 2,
+                              display: "flex",
+                              alignItems: "center",
+                            }}
+                            title={
+                              showPassword ? "Hide password" : "Show password"
+                            }
+                          >
+                            {showPassword ? (
+                              <svg
+                                width="13"
+                                height="13"
+                                viewBox="0 0 16 16"
+                                fill="none"
+                              >
+                                <path
+                                  d="M2 2l12 12M6.5 6.6A2 2 0 0010 10"
+                                  stroke="currentColor"
+                                  strokeWidth="1.3"
+                                  strokeLinecap="round"
+                                />
+                                <path
+                                  d="M4.2 4.3C2.5 5.4 1 8 1 8s3 5 7 5c1.4 0 2.7-.5 3.8-1.2M7 3.1C7.3 3 7.7 3 8 3c4 0 7 5 7 5s-.8 1.4-2 2.6"
+                                  stroke="currentColor"
+                                  strokeWidth="1.3"
+                                  strokeLinecap="round"
+                                />
+                              </svg>
+                            ) : (
+                              <svg
+                                width="13"
+                                height="13"
+                                viewBox="0 0 16 16"
+                                fill="none"
+                              >
+                                <path
+                                  d="M1 8s3-5 7-5 7 5 7 5-3 5-7 5-7-5-7-5z"
+                                  stroke="currentColor"
+                                  strokeWidth="1.3"
+                                />
+                                <circle
+                                  cx="8"
+                                  cy="8"
+                                  r="2"
+                                  stroke="currentColor"
+                                  strokeWidth="1.3"
+                                />
+                              </svg>
+                            )}
+                          </button>
+                        </div>
                         <button
                           type="button"
-                          tabIndex={-1}
-                          onClick={() => setShowPassword((v) => !v)}
-                          style={{
-                            position: "absolute",
-                            right: 8,
-                            top: "50%",
-                            transform: "translateY(-50%)",
-                            background: "none",
-                            border: "none",
-                            cursor: "pointer",
-                            color: "var(--text-3)",
-                            padding: 2,
-                            display: "flex",
-                            alignItems: "center",
+                          className="btn btn-secondary"
+                          onClick={() => {
+                            setPassword(generatePassword());
+                            setShowPassword(true);
                           }}
-                          title={
-                            showPassword ? "Hide password" : "Show password"
-                          }
+                          style={{ flexShrink: 0, whiteSpace: "nowrap" }}
+                          title="Generate a random 8-character password"
                         >
-                          {showPassword ? (
-                            <svg
-                              width="13"
-                              height="13"
-                              viewBox="0 0 16 16"
-                              fill="none"
-                            >
-                              <path
-                                d="M2 2l12 12M6.5 6.6A2 2 0 0010 10"
-                                stroke="currentColor"
-                                strokeWidth="1.3"
-                                strokeLinecap="round"
-                              />
-                              <path
-                                d="M4.2 4.3C2.5 5.4 1 8 1 8s3 5 7 5c1.4 0 2.7-.5 3.8-1.2M7 3.1C7.3 3 7.7 3 8 3c4 0 7 5 7 5s-.8 1.4-2 2.6"
-                                stroke="currentColor"
-                                strokeWidth="1.3"
-                                strokeLinecap="round"
-                              />
-                            </svg>
-                          ) : (
-                            <svg
-                              width="13"
-                              height="13"
-                              viewBox="0 0 16 16"
-                              fill="none"
-                            >
-                              <path
-                                d="M1 8s3-5 7-5 7 5 7 5-3 5-7 5-7-5-7-5z"
-                                stroke="currentColor"
-                                strokeWidth="1.3"
-                              />
-                              <circle
-                                cx="8"
-                                cy="8"
-                                r="2"
-                                stroke="currentColor"
-                                strokeWidth="1.3"
-                              />
-                            </svg>
-                          )}
+                          <svg
+                            width="12"
+                            height="12"
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            style={{ marginRight: 5 }}
+                          >
+                            <path
+                              d="M13.5 1.5l1 1-3.2 3.2M11 4l1.5-1.5a2.1 2.1 0 013 3L14 7l-3-3zM9.5 6.5L2 14l-1 1 1-1 7.5-7.5"
+                              stroke="currentColor"
+                              strokeWidth="1.3"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                          Generate
                         </button>
                       </div>
                     )}
@@ -1041,6 +1077,14 @@ function copyToClipboard(shareUrl, setter) {
       setTimeout(() => setter(false), 2000);
     }
   } catch {}
+}
+
+function generatePassword(length = 8) {
+  const chars =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  const bytes = new Uint8Array(length);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => chars[b % chars.length]).join("");
 }
 
 function humanSize(bytes) {
